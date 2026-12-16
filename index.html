@@ -1202,7 +1202,7 @@ async function toggleRec(pid) {
   if (!navigator.mediaDevices || !window.MediaRecorder) { $('#rec-st').textContent = 'Recording is not supported in this browser. Record on your phone instead.'; return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = []; REC = new MediaRecorder(stream); REC.pid = pid; REC.stream = stream;
+    const chunks = []; REC = new MediaRecorder(stream);
     REC.ondataavailable = e => chunks.push(e.data);
     REC.onstop = () => { const blob = new Blob(chunks, { type: REC.mimeType || 'audio/webm' }); RECS[pid] = { url: URL.createObjectURL(blob), blob, sec: Math.round((Date.now() - recStart) / 1000) }; stream.getTracks().forEach(t => t.stop()); REC = null; const pl = $('#rec-player'); if (pl) pl.innerHTML = `<audio controls src="${RECS[pid].url}"></audio>`; const st = $('#rec-st'); if (st) st.textContent = 'Recorded ' + mmss(RECS[pid].sec) + '. Listen back, or record again to replace it.'; if (b) { b.classList.remove('on'); b.textContent = '⏺ Record again'; } clearInterval(recTick); renderPalette(); };
     REC.start(); recStart = Date.now(); b.classList.add('on'); b.textContent = '⏹ Stop'; $('#rec-st').textContent = 'Recording… speak now.';
